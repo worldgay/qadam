@@ -2,7 +2,7 @@
 -- No personal data: template = list of steps; summary = nickname + percentages.
 -- Tables are closed (RLS on, no policies). Access only through the functions below.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists public.templates (
   code text primary key,
@@ -31,7 +31,7 @@ language plpgsql security definer set search_path = public as $$
 declare v_code text;
 begin
   loop
-    v_code := upper(substr(translate(encode(gen_random_bytes(8), 'base64'), '+/=0O1IL', ''), 1, 6));
+    v_code := substr(translate(upper(encode(extensions.gen_random_bytes(8), 'base64')), '+/=0O1IL', ''), 1, 6);
     exit when char_length(v_code) = 6 and not exists (select 1 from templates t where t.code = v_code);
   end loop;
   return query insert into templates (code, title, routine) values (v_code, p_title, p_routine)
