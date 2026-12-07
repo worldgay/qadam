@@ -3,7 +3,8 @@ import type { Lang, Routine } from "./types";
 const ru = {
   tagline: "Учимся делать дела сами — шаг за шагом",
   parent: "Родитель",
-  parentHint: "Собрать день и посмотреть прогресс",
+  parentHint: "Собрать день и записать голос",
+  reportHint: "Где ребёнок справляется сам, а где застревает",
   child: "Ребёнок",
   childHint: "Пройти утро по шагам",
   specialist: "Специалист",
@@ -37,7 +38,7 @@ const ru = {
   sound: "Звук",
   week: "Последние 5 дней",
   alone: "шагов сам",
-  daysAlone: "дней сам из",
+  daysAlone: "сам: {a} из {o} дн.",
   stuck: "нужна помощь",
   noData: "Пока нет данных. Пройдите утро в режиме ребёнка.",
   consent: "Делиться сводкой с моим специалистом (только проценты и шаги, без имени и записей голоса)",
@@ -71,7 +72,8 @@ type Dict = typeof ru;
 const kz: Dict = {
   tagline: "Істерді өзіміз жасауды үйренеміз — қадам-қадаммен",
   parent: "Ата-ана",
-  parentHint: "Күнді құрастыру және прогресті көру",
+  parentHint: "Күнді құрастыру және дауыс жазу",
+  reportHint: "Бала қай жерде өзі істейді, қай жерде қиналады",
   child: "Бала",
   childHint: "Таңды қадам-қадаммен өту",
   specialist: "Маман",
@@ -105,7 +107,7 @@ const kz: Dict = {
   sound: "Дыбыс",
   week: "Соңғы 5 күн",
   alone: "қадамды өзі",
-  daysAlone: "күн өзі, барлығы",
+  daysAlone: "өзі: {a} / {o} күн",
   stuck: "көмек керек",
   noData: "Әзірге дерек жоқ. Бала режимінде таңды өтіңіз.",
   consent: "Есепті маманыммен бөлісу (тек пайыздар мен қадамдар, атсыз және дауыс жазбасыз)",
@@ -137,7 +139,7 @@ const kz: Dict = {
 export const dict: Record<Lang, Dict> = { ru, kz };
 export type { Dict };
 
-export const ICONS = ["🪥", "🧴", "😁", "💧", "🚽", "🧼", "🩲", "👕", "👖", "🧦", "🧥", "👟", "🧢", "🪑", "🥣", "🍽️", "🥛", "🍎", "🎒", "🚪", "🚗", "🛏️", "🛁", "📚", "🧸", "🎨", "⚽", "🌙"];
+export const ICONS = ["🦷", "🧴", "😁", "💧", "🚽", "🧼", "🛌", "👕", "👖", "🧦", "🧥", "👟", "🧢", "🥣", "🍽", "🥛", "🍎", "🎒", "🚪", "🚗", "🛏", "🛁", "📚", "🧸", "🎨", "⚽", "🌙"];
 
 export function defaultRoutine(lang: Lang): Routine {
   const k = lang === "kz";
@@ -146,9 +148,9 @@ export function defaultRoutine(lang: Lang): Routine {
     title: t("Утро", "Таң"),
     tasks: [
       {
-        id: "teeth", icon: "🪥", title: t("Почистить зубы", "Тіс тазалау"),
+        id: "teeth", icon: "🦷", title: t("Почистить зубы", "Тіс тазалау"),
         steps: [
-          { id: "teeth-1", icon: "🪥", text: t("Возьми щётку", "Щөткені ал") },
+          { id: "teeth-1", icon: "🦷", text: t("Возьми щётку", "Щөткені ал") },
           { id: "teeth-2", icon: "🧴", text: t("Выдави пасту", "Пастаны сық") },
           { id: "teeth-3", icon: "😁", text: t("Почисти зубы", "Тісіңді тазала") },
           { id: "teeth-4", icon: "💧", text: t("Прополощи рот", "Ауызды шай") },
@@ -157,7 +159,7 @@ export function defaultRoutine(lang: Lang): Routine {
       {
         id: "dress", icon: "👕", title: t("Одеться", "Киіну"),
         steps: [
-          { id: "dress-1", icon: "🩲", text: t("Надень трусы", "Іш киімді ки") },
+          { id: "dress-1", icon: "🛌", text: t("Сними пижаму", "Пижаманы шеш") },
           { id: "dress-2", icon: "👕", text: t("Надень футболку", "Футболканы ки") },
           { id: "dress-3", icon: "👖", text: t("Надень штаны", "Шалбарды ки") },
           { id: "dress-4", icon: "🧦", text: t("Надень носки", "Шұлықты ки") },
@@ -166,9 +168,9 @@ export function defaultRoutine(lang: Lang): Routine {
       {
         id: "food", icon: "🥣", title: t("Завтрак", "Таңғы ас"),
         steps: [
-          { id: "food-1", icon: "🪑", text: t("Сядь за стол", "Үстелге отыр") },
+          { id: "food-1", icon: "🧼", text: t("Помой руки", "Қолыңды жу") },
           { id: "food-2", icon: "🥣", text: t("Покушай", "Тамақтан") },
-          { id: "food-3", icon: "🍽️", text: t("Убери тарелку", "Тәрелкені жина") },
+          { id: "food-3", icon: "🍽", text: t("Убери тарелку", "Тәрелкені жина") },
         ],
       },
       {

@@ -59,7 +59,7 @@ export default function App() {
           <nav className="grid gap-4">
             <RoleCard icon="👩" title={t.parent} hint={t.parentHint} onClick={() => setScreen("builder")} />
             <RoleCard icon="🧒" title={t.child} hint={t.childHint} onClick={() => setScreen("child")} accent />
-            <RoleCard icon="📊" title={t.report} hint={state.childName || t.parentHint} onClick={() => setScreen("report")} />
+            <RoleCard icon="📊" title={t.report} hint={t.reportHint} onClick={() => setScreen("report")} />
             <RoleCard icon="🧑‍⚕️" title={t.specialist} hint={t.specialistHint} onClick={() => setScreen("specialist")} />
           </nav>
           <p className="mt-6 text-sm text-ink/70">🔒 {t.safety}</p>

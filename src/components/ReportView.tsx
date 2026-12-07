@@ -55,7 +55,7 @@ export function ReportView({ state, update, t, onBack }: { state: AppState; upda
                           {s.icon} {s.text}
                         </span>
                         <span className="text-sm whitespace-nowrap text-ink/70">
-                          {s.aloneDays} {t.daysAlone} {s.observedDays}
+                          {t.daysAlone.replace("{a}", String(s.aloneDays)).replace("{o}", String(s.observedDays))}
                         </span>
                       </div>
                       <div className="mt-1 h-3 overflow-hidden rounded-full bg-mist" role="img" aria-label={`${s.aloneDays}/${s.observedDays}`}>
