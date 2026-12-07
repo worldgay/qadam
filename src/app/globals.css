@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-teal: #0f4c5c;
+  --color-mint: #3f9c82;
+  --color-orange: #f4a259;
+  --color-coral: #c2492c;
+  --color-mist: #e3f1ee;
+  --color-calm: #f3f8f7;
+  --color-ink: #1b2b34;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+  background: var(--color-calm);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Level-3 prompt: slow, gentle motion only (no flashing). Off for reduced-motion users. */
+@media (prefers-reduced-motion: no-preference) {
+  .nudge {
+    animation: nudge 1.6s ease-in-out infinite;
+  }
+  .breathe {
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-8px) rotate(-3deg);
+  }
+  60% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
