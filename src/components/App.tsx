@@ -21,7 +21,14 @@ export default function App() {
 
   useEffect(() => {
     dbGet<AppState>("kv", "state").then((s) => setState(s ? { ...emptyState(s.lang), ...s } : emptyState()));
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js");
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      navigator.serviceWorker.register("/sw.js");
+      // Files loaded before the worker took control are not in its cache yet: add them, so the first offline start works.
+      navigator.serviceWorker.ready.then(() => {
+        const urls = performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.startsWith(location.origin + "/_next/static/"));
+        caches.open("qadam-v1").then((c) => c.addAll(urls)).catch(() => {});
+      });
+    }
   }, []);
 
   const update: Update = useCallback((fn) => {
