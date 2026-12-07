@@ -75,7 +75,7 @@ export function ChildMode({ state, update, t, onExit }: { state: AppState; updat
           <div className="text-8xl" aria-hidden>
             🌟
           </div>
-          <h1 className="text-3xl font-bold text-teal">{t.allDone}</h1>
+          <h1 className="text-3xl font-bold">{t.allDone}</h1>
           <Stars n={stars} />
           <button
             className="min-h-16 rounded-3xl bg-teal px-10 text-xl font-bold text-white"
@@ -92,7 +92,7 @@ export function ChildMode({ state, update, t, onExit }: { state: AppState; updat
       ) : (
         current && (
           <section className="flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-6 text-center" aria-live="polite">
-            <p className="text-lg text-ink/70">
+            <p className="text-lg text-muted">
               {current.task.icon} {current.task.title} · {t.step} {posInTask + 1} {t.of} {taskSteps.length}
             </p>
             <div className="flex gap-2" aria-hidden>
@@ -107,11 +107,11 @@ export function ChildMode({ state, update, t, onExit }: { state: AppState; updat
                 {phase === "praise" ? "⭐" : current.step.icon}
               </span>
             </div>
-            <h1 className="min-h-10 text-3xl font-bold text-teal">{phase === "praise" ? t.great : current.step.text}</h1>
+            <h1 className="min-h-10 text-3xl font-bold">{phase === "praise" ? t.great : current.step.text}</h1>
             <button
               onClick={done}
               disabled={phase !== "step"}
-              className={`min-h-20 w-full max-w-sm rounded-[2rem] bg-mint text-3xl font-bold text-white shadow-md active:scale-[0.98] disabled:opacity-60 ${level === 3 ? "breathe" : ""}`}
+              className={`min-h-20 w-full max-w-sm rounded-[2rem] bg-teal text-3xl font-bold text-white shadow-md active:scale-[0.98] disabled:opacity-60 ${level === 3 ? "breathe" : ""}`}
             >
               ✓ {t.done}
             </button>
@@ -123,7 +123,7 @@ export function ChildMode({ state, update, t, onExit }: { state: AppState; updat
       {phase === "step" && (
         <button
           onClick={() => setAdultHelped(true)}
-          className="absolute bottom-3 right-3 min-h-12 rounded-2xl px-4 text-sm text-ink/50 hover:bg-white"
+          className="absolute bottom-3 right-3 min-h-12 rounded-2xl px-4 text-sm text-muted hover:bg-white"
           aria-label={t.help}
         >
           🤝 {t.help}
@@ -164,7 +164,7 @@ function ExitButton({ label, onExit }: { label: string; onExit: () => void }) {
       onContextMenu={(e) => e.preventDefault()}
       title={label}
       aria-label={label}
-      className={`min-h-12 rounded-2xl px-4 text-sm transition-colors ${holding ? "bg-orange/30 text-teal" : "text-ink/40"}`}
+      className={`min-h-12 min-w-12 rounded-2xl px-4 text-sm transition-colors ${holding ? "bg-orange/30 text-teal" : "text-muted"}`}
     >
       ✕ {holding ? label : ""}
     </button>

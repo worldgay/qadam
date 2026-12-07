@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-teal: #0f4c5c;
-  --color-mint: #3f9c82;
-  --color-orange: #f4a259;
-  --color-coral: #c2492c;
-  --color-mist: #e3f1ee;
-  --color-calm: #f3f8f7;
-  --color-ink: #1b2b34;
+  /* Roles and contrast: see DESIGN.md. teal is the only action color. */
+  --color-teal: #0f4c5c; /* action, focus, selected */
+  --color-mint: #2e7a65; /* success: done steps, progress */
+  --color-orange: #f4a259; /* attention, non-text only: level-3 ring, stuck bar */
+  --color-coral: #b03f26; /* danger and "needs help" text */
+  --color-mist: #e3f1ee; /* raised/secondary surface */
+  --color-calm: #f3f8f7; /* canvas */
+  --color-ink: #1b2b34; /* text */
+  --color-muted: #56646a; /* secondary text, >= 5.2:1 on every surface */
+  --color-line: #7a8b91; /* field borders, >= 3:1 */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
@@ -15,6 +18,15 @@ body {
   background: var(--color-calm);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--color-muted);
 }
 
 /* Level-3 prompt: slow, gentle motion only (no flashing). Off for reduced-motion users. */

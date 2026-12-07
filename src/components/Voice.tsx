@@ -37,7 +37,7 @@ export function Voice({ stepId, text, lang, t }: { stepId: string; text: string;
     setRec(false);
   }
 
-  const btn = "grid size-12 place-items-center rounded-full text-xl focus-visible:outline focus-visible:outline-3 focus-visible:outline-orange";
+  const btn = "grid size-12 place-items-center rounded-full text-xl";
   return (
     <div className="flex items-center gap-1">
       {rec ? (

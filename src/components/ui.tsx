@@ -12,10 +12,14 @@ export function Button({ variant = "primary", className = "", ...p }: ButtonHTML
   return (
     <button
       {...p}
-      className={`min-h-12 rounded-2xl px-5 font-semibold transition-colors active:scale-[0.98] disabled:opacity-50 focus-visible:outline focus-visible:outline-3 focus-visible:outline-orange ${styles[variant]} ${className}`}
+      className={`min-h-12 min-w-12 rounded-2xl px-5 font-semibold transition-[transform,background-color,color] duration-200 ease-out active:scale-[0.97] disabled:opacity-50 ${styles[variant]} ${className}`}
     />
   );
 }
+
+/** Persistent visible label above a field (never a placeholder in its place). */
+export const fieldLabel = "mb-2 block font-semibold";
+export const fieldInput = "min-h-12 w-full min-w-0 rounded-2xl border border-line bg-white px-4 text-lg";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 ${className}`}>{children}</div>;
@@ -29,7 +33,7 @@ export function Header({ title, onBack, backLabel, right }: { title: string; onB
           ←
         </Button>
       )}
-      <h1 className="flex-1 text-2xl font-bold text-teal">{title}</h1>
+      <h1 className="flex-1 text-2xl font-bold">{title}</h1>
       {right}
     </header>
   );

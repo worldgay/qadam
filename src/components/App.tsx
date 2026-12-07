@@ -44,7 +44,7 @@ export default function App() {
     if (state) document.documentElement.lang = state.lang === "kz" ? "kk" : "ru";
   }, [state?.lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!state) return <div className="grid min-h-dvh place-items-center text-teal">Qadam…</div>;
+  if (!state) return <div className="grid min-h-dvh place-items-center text-muted">Qadam…</div>;
   const t = dict[state.lang];
   const home = () => setScreen("home");
 
@@ -56,8 +56,8 @@ export default function App() {
         <>
           <div className="mb-6 flex items-start justify-between gap-3">
             <div>
-              <h1 className="text-4xl font-extrabold text-teal">👣 Qadam</h1>
-              <p className="mt-1 text-lg text-ink/80">{t.tagline}</p>
+              <h1 className="text-4xl font-extrabold">👣 Qadam</h1>
+              <p className="mt-1 text-lg text-muted">{t.tagline}</p>
             </div>
             <Button variant="soft" onClick={() => update((s) => ({ ...s, lang: s.lang === "ru" ? "kz" : "ru" }))}>
               {t.lang}
@@ -67,10 +67,10 @@ export default function App() {
             <RoleCard icon="👩" title={t.parent} hint={t.parentHint} onClick={() => setScreen("builder")} />
             <RoleCard icon="🧒" title={t.child} hint={t.childHint} onClick={() => setScreen("child")} accent />
             <RoleCard icon="📊" title={t.report} hint={t.reportHint} onClick={() => setScreen("report")} />
-            <RoleCard icon="🧑‍⚕️" title={t.specialist} hint={t.specialistHint} onClick={() => setScreen("specialist")} />
+            <RoleCard icon="📋" title={t.specialist} hint={t.specialistHint} onClick={() => setScreen("specialist")} />
           </nav>
-          <p className="mt-6 text-sm text-ink/70">🔒 {t.safety}</p>
-          {!cloudEnabled && <p className="mt-2 text-sm text-ink/60">{t.cloudOff}</p>}
+          <p className="mt-6 text-sm text-muted">🔒 {t.safety}</p>
+          {!cloudEnabled && <p className="mt-2 text-sm text-muted">{t.cloudOff}</p>}
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="soft" title={t.demoHint} onClick={() => update((s) => demoState(s.lang, s))}>
               {t.demo}
@@ -99,14 +99,14 @@ function RoleCard({ icon, title, hint, onClick, accent }: { icon: string; title:
   return (
     <button
       onClick={onClick}
-      className={`flex min-h-24 items-center gap-4 rounded-3xl p-5 text-left shadow-sm ring-1 ring-black/5 transition-transform active:scale-[0.99] focus-visible:outline focus-visible:outline-3 focus-visible:outline-orange ${accent ? "bg-teal text-white" : "bg-white"}`}
+      className={`flex min-h-24 items-center gap-4 rounded-3xl p-5 text-left shadow-sm ring-1 ring-black/5 transition-[transform,background-color] duration-200 ease-out active:scale-[0.98] ${accent ? "bg-teal text-white hover:bg-teal/90" : "bg-white hover:bg-mist/50"}`}
     >
       <span className="text-5xl" aria-hidden>
         {icon}
       </span>
       <span>
-        <span className={`block text-xl font-bold ${accent ? "" : "text-teal"}`}>{title}</span>
-        <span className={`block ${accent ? "text-white/85" : "text-ink/70"}`}>{hint}</span>
+        <span className={`block text-xl font-bold`}>{title}</span>
+        <span className={`block ${accent ? "text-white/85" : "text-muted"}`}>{hint}</span>
       </span>
     </button>
   );

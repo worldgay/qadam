@@ -5,7 +5,7 @@ import { cloudEnabled, getTemplate } from "@/lib/cloud";
 import { ICONS, type Dict } from "@/lib/i18n";
 import type { AppState, Task } from "@/lib/types";
 import type { Update } from "./App";
-import { Button, Card, Header } from "./ui";
+import { Button, Card, Header, fieldInput, fieldLabel } from "./ui";
 import { Voice } from "./Voice";
 
 const move = <T,>(arr: T[], i: number, d: number) => {
@@ -15,6 +15,8 @@ const move = <T,>(arr: T[], i: number, d: number) => {
   [a[i], a[j]] = [a[j], a[i]];
   return a;
 };
+// Small icon command in a step row: full 48px target.
+const stepBtn = "grid size-12 place-items-center rounded-full hover:bg-white";
 const id = () => crypto.randomUUID().slice(0, 8);
 
 export function Builder({ state, update, t, onBack, onStart }: { state: AppState; update: Update; t: Dict; onBack: () => void; onStart: () => void }) {
@@ -28,7 +30,7 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
       <Header title={`${t.routine}: ${state.routine.title}`} onBack={onBack} backLabel={t.back} />
 
       <Card className="mb-4">
-        <label className="block font-semibold text-teal" htmlFor="child">
+        <label className={fieldLabel} htmlFor="child">
           {t.childName}
         </label>
         <input
@@ -36,7 +38,7 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
           value={state.childName}
           maxLength={40}
           onChange={(e) => update((s) => ({ ...s, childName: e.target.value }))}
-          className="mt-2 min-h-12 w-full rounded-2xl border border-black/10 px-4 text-lg"
+          className={fieldInput}
         />
       </Card>
 
@@ -53,7 +55,7 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
                 value={task.title}
                 aria-label={t.taskTitle}
                 onChange={(e) => setTask(task.id, (x) => ({ ...x, title: e.target.value }))}
-                className="min-h-12 w-0 min-w-0 flex-1 basis-40 rounded-xl px-2 text-xl font-bold text-teal hover:bg-mist/50"
+                className="min-h-12 w-0 min-w-0 flex-1 basis-40 rounded-xl px-2 text-xl font-bold hover:bg-mist/50"
               />
               <div className="ml-auto flex">
                 <Button variant="ghost" className="px-3" aria-label={t.up} onClick={() => setTasks((ts) => move(ts, ti, -1))}>
@@ -81,15 +83,13 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
                   />
                   <div className="ml-auto flex items-center gap-1">
                     <Voice stepId={step.id} text={step.text} lang={state.lang} t={t} />
-                    <div className="flex flex-col">
-                      <button className="px-2 text-teal" aria-label={t.up} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, -1) }))}>
-                        ▲
-                      </button>
-                      <button className="px-2 text-teal" aria-label={t.down} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, 1) }))}>
-                        ▼
-                      </button>
-                    </div>
-                    <button className="px-2 text-coral" aria-label={t.del} onClick={() => setTask(task.id, (x) => ({ ...x, steps: x.steps.filter((s) => s.id !== step.id) }))}>
+                    <button className={`${stepBtn} text-teal`} aria-label={t.up} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, -1) }))}>
+                      ▲
+                    </button>
+                    <button className={`${stepBtn} text-teal`} aria-label={t.down} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, 1) }))}>
+                      ▼
+                    </button>
+                    <button className={`${stepBtn} text-coral`} aria-label={t.del} onClick={() => setTask(task.id, (x) => ({ ...x, steps: x.steps.filter((s) => s.id !== step.id) }))}>
                       ✕
                     </button>
                   </div>
@@ -99,7 +99,7 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
             {adding === task.id ? (
               <AddForm
                 t={t}
-                placeholder={t.stepText}
+                label={t.stepText}
                 onCancel={() => setAdding(null)}
                 onAdd={(icon, text) => {
                   setTask(task.id, (x) => ({ ...x, steps: [...x.steps, { id: id(), icon, text }] }));
@@ -107,8 +107,8 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
                 }}
               />
             ) : (
-              <Button variant="soft" className="mt-3 w-full border-2 border-dashed border-mint/60" onClick={() => setAdding(task.id)}>
-                + {t.addStep}
+              <Button variant="soft" className="mt-3 w-full border-2 border-dashed border-line" onClick={() => setAdding(task.id)}>
+                {t.addStep}
               </Button>
             )}
           </Card>
@@ -120,7 +120,7 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
           <Card>
             <AddForm
               t={t}
-              placeholder={t.taskTitle}
+              label={t.taskTitle}
               onCancel={() => setAdding(null)}
               onAdd={(icon, title) => {
                 setTasks((ts) => [...ts, { id: id(), icon, title, steps: [] }]);
@@ -130,7 +130,7 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
           </Card>
         ) : (
           <Button variant="soft" className="w-full" onClick={() => setAdding("task")}>
-            + {t.addTask}
+            {t.addTask}
           </Button>
         )}
       </div>
@@ -142,7 +142,7 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
   );
 }
 
-function AddForm({ t, placeholder, onAdd, onCancel }: { t: Dict; placeholder: string; onAdd: (icon: string, text: string) => void; onCancel: () => void }) {
+function AddForm({ t, label, onAdd, onCancel }: { t: Dict; label: string; onAdd: (icon: string, text: string) => void; onCancel: () => void }) {
   const [icon, setIcon] = useState(ICONS[0]);
   const [text, setText] = useState("");
   return (
@@ -153,27 +153,30 @@ function AddForm({ t, placeholder, onAdd, onCancel }: { t: Dict; placeholder: st
         if (text.trim()) onAdd(icon, text.trim());
       }}
     >
-      <p className="font-semibold text-teal">{t.pickIcon}</p>
-      <div className="grid grid-cols-7 gap-1">
+      <p className="font-semibold">{t.pickIcon}</p>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-1">
         {ICONS.map((ic) => (
           <button
             type="button"
             key={ic}
             onClick={() => setIcon(ic)}
             aria-pressed={icon === ic}
-            className={`grid aspect-square place-items-center rounded-xl text-2xl ${icon === ic ? "bg-orange/30 ring-2 ring-orange" : "bg-mist/60"}`}
+            className={`grid aspect-square place-items-center rounded-xl text-2xl ${icon === ic ? "bg-white ring-3 ring-teal" : "bg-mist/60"}`}
           >
             {ic}
           </button>
         ))}
       </div>
-      <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} maxLength={60} className="min-h-12 rounded-2xl border border-black/10 px-4 text-lg" />
+      <label>
+        <span className={fieldLabel}>{label}</span>
+        <input autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={60} className={fieldInput} />
+      </label>
       <div className="flex gap-2">
-        <Button type="submit" disabled={!text.trim()} className="flex-1">
-          {t.add}
-        </Button>
         <Button type="button" variant="ghost" onClick={onCancel}>
           {t.cancel}
+        </Button>
+        <Button type="submit" disabled={!text.trim()} className="flex-1">
+          {t.add}
         </Button>
       </div>
     </form>
@@ -183,6 +186,7 @@ function AddForm({ t, placeholder, onAdd, onCancel }: { t: Dict; placeholder: st
 function ConnectCode({ state, update, t }: { state: AppState; update: Update; t: Dict }) {
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   if (!cloudEnabled) return null;
   return (
     <Card className="mb-4">
@@ -191,11 +195,15 @@ function ConnectCode({ state, update, t }: { state: AppState; update: Update; t:
           ✓ {t.connected}: <b>{state.templateCode}</b>
         </p>
       )}
+      <label className={fieldLabel} htmlFor="code">
+        {t.code}
+      </label>
       <form
         className="flex gap-2"
         onSubmit={async (e) => {
           e.preventDefault();
           setMsg("");
+          setBusy(true);
           try {
             const tpl = await getTemplate(code);
             if (!tpl) return setMsg(t.notFound);
@@ -204,19 +212,21 @@ function ConnectCode({ state, update, t }: { state: AppState; update: Update; t:
             setCode("");
           } catch {
             setMsg(t.offline);
+          } finally {
+            setBusy(false);
           }
         }}
       >
         <input
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder={t.code}
-          aria-label={t.code}
+          id="code"
           maxLength={6}
-          className="min-h-12 min-w-0 flex-1 rounded-2xl border border-black/10 px-4 text-lg uppercase tracking-widest placeholder:text-base placeholder:normal-case placeholder:tracking-normal"
+          autoComplete="off"
+          className={`${fieldInput} flex-1 uppercase tracking-widest`}
         />
-        <Button type="submit" disabled={code.trim().length < 6}>
-          {t.connect}
+        <Button type="submit" variant="soft" disabled={busy || code.trim().length < 6}>
+          {busy ? t.loading + "…" : t.connect}
         </Button>
       </form>
       {msg && <p className="mt-2 text-coral">{msg}</p>}

@@ -34,17 +34,17 @@ export function ReportView({ state, update, t, onBack }: { state: AppState; upda
       ) : (
         <>
           <Card className="mb-4 flex items-center gap-4">
-            <span className="text-5xl font-extrabold text-teal">{report.alonePercent}%</span>
-            <span className="text-lg text-ink/80">
+            <span className="text-5xl font-extrabold">{report.alonePercent}%</span>
+            <span className="text-lg text-muted">
               {t.alone}
               <br />
-              <span className="text-sm text-ink/60">{t.week}</span>
+              <span className="text-sm text-muted">{t.week}</span>
             </span>
           </Card>
           <div className="grid gap-4">
             {byTask.map(({ task, steps }) => (
               <Card key={task.id}>
-                <h2 className="mb-3 text-xl font-bold text-teal">
+                <h2 className="mb-3 text-xl font-bold">
                   {task.icon} {task.title}
                 </h2>
                 <ul className="grid gap-3">
@@ -54,7 +54,7 @@ export function ReportView({ state, update, t, onBack }: { state: AppState; upda
                         <span className="text-lg">
                           {s.icon} {s.text}
                         </span>
-                        <span className="text-sm whitespace-nowrap text-ink/70">
+                        <span className="text-sm whitespace-nowrap text-muted">
                           {t.daysAlone.replace("{a}", String(s.aloneDays)).replace("{o}", String(s.observedDays))}
                         </span>
                       </div>
@@ -76,7 +76,7 @@ export function ReportView({ state, update, t, onBack }: { state: AppState; upda
             <input type="checkbox" className="mt-1 size-6 accent-teal" checked={state.consent} onChange={(e) => update((s) => ({ ...s, consent: e.target.checked }))} />
             <span>{t.consent}</span>
           </label>
-          {status && state.consent && <p className="mt-2 text-sm text-ink/70">{status}</p>}
+          {status && state.consent && <p className="mt-2 text-sm text-muted">{status}</p>}
         </Card>
       )}
     </>
