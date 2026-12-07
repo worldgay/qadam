@@ -47,3 +47,6 @@ AGENTS.md
 .claude/
 docs/shots/
 !.env.example
+
+.vercel
+.env*
