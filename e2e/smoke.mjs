@@ -8,6 +8,9 @@ const ok = (cond, msg) => {
   console.log("ok -", msg);
 };
 
+const noOverflow = async (page, name) =>
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no horizontal overflow: " + name);
+
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
@@ -23,6 +26,8 @@ try {
   await page.goto(BASE);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.getByRole("button", { name: "Демо-данные" }).click();
+
+  await noOverflow(page, "home");
 
   // Parent: record mom's voice for the first step.
   await page.getByText("Родитель", { exact: true }).click();
@@ -41,6 +46,7 @@ try {
       }),
   );
   ok(audioKeys.includes("teeth-1"), "voice recording saved on device for step teeth-1");
+  await noOverflow(page, "builder");
   await page.getByRole("button", { name: "Назад" }).click();
 
   // Child: stuck for 31 s -> prompt escalates to level 3 (animation ring).
@@ -62,6 +68,10 @@ try {
   ok(true, "app opens offline after reload");
   await page.getByText("Прогресс", { exact: true }).click();
   ok(await page.getByText(/шагов сам/).first().isVisible(), "report available offline");
+  await noOverflow(page, "report");
+  await page.getByRole("button", { name: "Назад" }).click();
+  await page.getByText("Специалист", { exact: true }).click();
+  await noOverflow(page, "specialist");
   await page.getByRole("button", { name: "Назад" }).click();
   await page.getByText("Ребёнок", { exact: true }).click();
   ok(await page.getByRole("button", { name: /Готово/ }).isVisible(), "child mode works offline");

@@ -45,7 +45,7 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
       <div className="grid gap-4">
         {tasks.map((task, ti) => (
           <Card key={task.id}>
-            <div className="mb-3 flex items-center gap-2">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className="text-3xl" aria-hidden>
                 {task.icon}
               </span>
@@ -53,42 +53,46 @@ export function Builder({ state, update, t, onBack, onStart }: { state: AppState
                 value={task.title}
                 aria-label={t.taskTitle}
                 onChange={(e) => setTask(task.id, (x) => ({ ...x, title: e.target.value }))}
-                className="min-h-12 flex-1 rounded-xl px-2 text-xl font-bold text-teal hover:bg-mist/50"
+                className="min-h-12 w-0 min-w-0 flex-1 basis-40 rounded-xl px-2 text-xl font-bold text-teal hover:bg-mist/50"
               />
-              <Button variant="ghost" className="px-3" aria-label={t.up} onClick={() => setTasks((ts) => move(ts, ti, -1))}>
-                ↑
-              </Button>
-              <Button variant="ghost" className="px-3" aria-label={t.down} onClick={() => setTasks((ts) => move(ts, ti, 1))}>
-                ↓
-              </Button>
-              <Button variant="danger" className="px-3" aria-label={t.del} onClick={() => setTasks((ts) => ts.filter((x) => x.id !== task.id))}>
-                ✕
-              </Button>
+              <div className="ml-auto flex">
+                <Button variant="ghost" className="px-3" aria-label={t.up} onClick={() => setTasks((ts) => move(ts, ti, -1))}>
+                  ↑
+                </Button>
+                <Button variant="ghost" className="px-3" aria-label={t.down} onClick={() => setTasks((ts) => move(ts, ti, 1))}>
+                  ↓
+                </Button>
+                <Button variant="danger" className="px-3" aria-label={t.del} onClick={() => setTasks((ts) => ts.filter((x) => x.id !== task.id))}>
+                  ✕
+                </Button>
+              </div>
             </div>
             <ol className="grid gap-2">
               {task.steps.map((step, si) => (
-                <li key={step.id} className="flex items-center gap-2 rounded-2xl bg-mist/60 p-2">
-                  <span className="w-10 text-center text-3xl" aria-hidden>
+                <li key={step.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-mist/60 p-2">
+                  <span className="w-8 text-center text-2xl" aria-hidden>
                     {step.icon}
                   </span>
                   <input
                     value={step.text}
                     aria-label={t.stepText}
                     onChange={(e) => setTask(task.id, (x) => ({ ...x, steps: x.steps.map((s) => (s.id === step.id ? { ...s, text: e.target.value } : s)) }))}
-                    className="min-h-12 min-w-0 flex-1 rounded-xl bg-transparent px-2 text-lg hover:bg-white"
+                    className="min-h-12 w-0 min-w-0 flex-1 basis-24 rounded-xl bg-transparent px-1 text-base hover:bg-white"
                   />
-                  <Voice stepId={step.id} text={step.text} lang={state.lang} t={t} />
-                  <div className="flex flex-col">
-                    <button className="px-2 text-teal" aria-label={t.up} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, -1) }))}>
-                      ▲
-                    </button>
-                    <button className="px-2 text-teal" aria-label={t.down} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, 1) }))}>
-                      ▼
+                  <div className="ml-auto flex items-center gap-1">
+                    <Voice stepId={step.id} text={step.text} lang={state.lang} t={t} />
+                    <div className="flex flex-col">
+                      <button className="px-2 text-teal" aria-label={t.up} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, -1) }))}>
+                        ▲
+                      </button>
+                      <button className="px-2 text-teal" aria-label={t.down} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, 1) }))}>
+                        ▼
+                      </button>
+                    </div>
+                    <button className="px-2 text-coral" aria-label={t.del} onClick={() => setTask(task.id, (x) => ({ ...x, steps: x.steps.filter((s) => s.id !== step.id) }))}>
+                      ✕
                     </button>
                   </div>
-                  <button className="px-2 text-coral" aria-label={t.del} onClick={() => setTask(task.id, (x) => ({ ...x, steps: x.steps.filter((s) => s.id !== step.id) }))}>
-                    ✕
-                  </button>
                 </li>
               ))}
             </ol>
@@ -209,7 +213,7 @@ function ConnectCode({ state, update, t }: { state: AppState; update: Update; t:
           placeholder={t.code}
           aria-label={t.code}
           maxLength={6}
-          className="min-h-12 min-w-0 flex-1 rounded-2xl border border-black/10 px-4 text-lg uppercase tracking-widest"
+          className="min-h-12 min-w-0 flex-1 rounded-2xl border border-black/10 px-4 text-lg uppercase tracking-widest placeholder:text-base placeholder:normal-case placeholder:tracking-normal"
         />
         <Button type="submit" disabled={code.trim().length < 6}>
           {t.connect}
