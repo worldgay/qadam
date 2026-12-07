@@ -1,0 +1,221 @@
+"use client";
+
+import { useState } from "react";
+import { cloudEnabled, getTemplate } from "@/lib/cloud";
+import { ICONS, type Dict } from "@/lib/i18n";
+import type { AppState, Task } from "@/lib/types";
+import type { Update } from "./App";
+import { Button, Card, Header } from "./ui";
+import { Voice } from "./Voice";
+
+const move = <T,>(arr: T[], i: number, d: number) => {
+  const j = i + d;
+  if (j < 0 || j >= arr.length) return arr;
+  const a = [...arr];
+  [a[i], a[j]] = [a[j], a[i]];
+  return a;
+};
+const id = () => crypto.randomUUID().slice(0, 8);
+
+export function Builder({ state, update, t, onBack, onStart }: { state: AppState; update: Update; t: Dict; onBack: () => void; onStart: () => void }) {
+  const tasks = state.routine.tasks;
+  const setTasks = (fn: (tasks: Task[]) => Task[]) => update((s) => ({ ...s, routine: { ...s.routine, tasks: fn(s.routine.tasks) } }));
+  const setTask = (taskId: string, fn: (task: Task) => Task) => setTasks((ts) => ts.map((x) => (x.id === taskId ? fn(x) : x)));
+  const [adding, setAdding] = useState<string | null>(null); // task id, or "task" for a new task
+
+  return (
+    <>
+      <Header title={`${t.routine}: ${state.routine.title}`} onBack={onBack} backLabel={t.back} />
+
+      <Card className="mb-4">
+        <label className="block font-semibold text-teal" htmlFor="child">
+          {t.childName}
+        </label>
+        <input
+          id="child"
+          value={state.childName}
+          maxLength={40}
+          onChange={(e) => update((s) => ({ ...s, childName: e.target.value }))}
+          className="mt-2 min-h-12 w-full rounded-2xl border border-black/10 px-4 text-lg"
+        />
+      </Card>
+
+      <ConnectCode state={state} update={update} t={t} />
+
+      <div className="grid gap-4">
+        {tasks.map((task, ti) => (
+          <Card key={task.id}>
+            <div className="mb-3 flex items-center gap-2">
+              <span className="text-3xl" aria-hidden>
+                {task.icon}
+              </span>
+              <input
+                value={task.title}
+                aria-label={t.taskTitle}
+                onChange={(e) => setTask(task.id, (x) => ({ ...x, title: e.target.value }))}
+                className="min-h-12 flex-1 rounded-xl px-2 text-xl font-bold text-teal hover:bg-mist/50"
+              />
+              <Button variant="ghost" className="px-3" aria-label={t.up} onClick={() => setTasks((ts) => move(ts, ti, -1))}>
+                ↑
+              </Button>
+              <Button variant="ghost" className="px-3" aria-label={t.down} onClick={() => setTasks((ts) => move(ts, ti, 1))}>
+                ↓
+              </Button>
+              <Button variant="danger" className="px-3" aria-label={t.del} onClick={() => setTasks((ts) => ts.filter((x) => x.id !== task.id))}>
+                ✕
+              </Button>
+            </div>
+            <ol className="grid gap-2">
+              {task.steps.map((step, si) => (
+                <li key={step.id} className="flex items-center gap-2 rounded-2xl bg-mist/60 p-2">
+                  <span className="w-10 text-center text-3xl" aria-hidden>
+                    {step.icon}
+                  </span>
+                  <input
+                    value={step.text}
+                    aria-label={t.stepText}
+                    onChange={(e) => setTask(task.id, (x) => ({ ...x, steps: x.steps.map((s) => (s.id === step.id ? { ...s, text: e.target.value } : s)) }))}
+                    className="min-h-12 min-w-0 flex-1 rounded-xl bg-transparent px-2 text-lg hover:bg-white"
+                  />
+                  <Voice stepId={step.id} text={step.text} lang={state.lang} t={t} />
+                  <div className="flex flex-col">
+                    <button className="px-2 text-teal" aria-label={t.up} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, -1) }))}>
+                      ▲
+                    </button>
+                    <button className="px-2 text-teal" aria-label={t.down} onClick={() => setTask(task.id, (x) => ({ ...x, steps: move(x.steps, si, 1) }))}>
+                      ▼
+                    </button>
+                  </div>
+                  <button className="px-2 text-coral" aria-label={t.del} onClick={() => setTask(task.id, (x) => ({ ...x, steps: x.steps.filter((s) => s.id !== step.id) }))}>
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ol>
+            {adding === task.id ? (
+              <AddForm
+                t={t}
+                placeholder={t.stepText}
+                onCancel={() => setAdding(null)}
+                onAdd={(icon, text) => {
+                  setTask(task.id, (x) => ({ ...x, steps: [...x.steps, { id: id(), icon, text }] }));
+                  setAdding(null);
+                }}
+              />
+            ) : (
+              <Button variant="soft" className="mt-3 w-full border-2 border-dashed border-mint/60" onClick={() => setAdding(task.id)}>
+                + {t.addStep}
+              </Button>
+            )}
+          </Card>
+        ))}
+      </div>
+
+      <div className="mt-4">
+        {adding === "task" ? (
+          <Card>
+            <AddForm
+              t={t}
+              placeholder={t.taskTitle}
+              onCancel={() => setAdding(null)}
+              onAdd={(icon, title) => {
+                setTasks((ts) => [...ts, { id: id(), icon, title, steps: [] }]);
+                setAdding(null);
+              }}
+            />
+          </Card>
+        ) : (
+          <Button variant="soft" className="w-full" onClick={() => setAdding("task")}>
+            + {t.addTask}
+          </Button>
+        )}
+      </div>
+
+      <Button className="sticky bottom-4 mt-6 w-full text-lg shadow-lg" onClick={onStart}>
+        ▶ {t.startChild}
+      </Button>
+    </>
+  );
+}
+
+function AddForm({ t, placeholder, onAdd, onCancel }: { t: Dict; placeholder: string; onAdd: (icon: string, text: string) => void; onCancel: () => void }) {
+  const [icon, setIcon] = useState(ICONS[0]);
+  const [text, setText] = useState("");
+  return (
+    <form
+      className="mt-3 grid gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) onAdd(icon, text.trim());
+      }}
+    >
+      <p className="font-semibold text-teal">{t.pickIcon}</p>
+      <div className="grid grid-cols-7 gap-1">
+        {ICONS.map((ic) => (
+          <button
+            type="button"
+            key={ic}
+            onClick={() => setIcon(ic)}
+            aria-pressed={icon === ic}
+            className={`grid aspect-square place-items-center rounded-xl text-2xl ${icon === ic ? "bg-orange/30 ring-2 ring-orange" : "bg-mist/60"}`}
+          >
+            {ic}
+          </button>
+        ))}
+      </div>
+      <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} maxLength={60} className="min-h-12 rounded-2xl border border-black/10 px-4 text-lg" />
+      <div className="flex gap-2">
+        <Button type="submit" disabled={!text.trim()} className="flex-1">
+          {t.add}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          {t.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function ConnectCode({ state, update, t }: { state: AppState; update: Update; t: Dict }) {
+  const [code, setCode] = useState("");
+  const [msg, setMsg] = useState("");
+  if (!cloudEnabled) return null;
+  return (
+    <Card className="mb-4">
+      {state.templateCode && (
+        <p className="mb-2 text-mint">
+          ✓ {t.connected}: <b>{state.templateCode}</b>
+        </p>
+      )}
+      <form
+        className="flex gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setMsg("");
+          try {
+            const tpl = await getTemplate(code);
+            if (!tpl) return setMsg(t.notFound);
+            if (!confirm(t.replaceConfirm)) return;
+            update((s) => ({ ...s, routine: tpl.routine, templateCode: code.trim().toUpperCase() }));
+            setCode("");
+          } catch {
+            setMsg(t.offline);
+          }
+        }}
+      >
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder={t.code}
+          aria-label={t.code}
+          maxLength={6}
+          className="min-h-12 min-w-0 flex-1 rounded-2xl border border-black/10 px-4 text-lg uppercase tracking-widest"
+        />
+        <Button type="submit" disabled={code.trim().length < 6}>
+          {t.connect}
+        </Button>
+      </form>
+      {msg && <p className="mt-2 text-coral">{msg}</p>}
+    </Card>
+  );
+}
