@@ -46,3 +46,4 @@ PLAN.md
 AGENTS.md
 .claude/
 docs/shots/
+!.env.example
