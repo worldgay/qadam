@@ -69,9 +69,11 @@ function TemplateCard({ code, ownerKey, t }: { code: string; ownerKey: string; t
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState("");
   const load = useCallback(() => {
-    setErr("");
     getSummaries(code, ownerKey)
-      .then(setRows)
+      .then((r) => {
+        setErr("");
+        setRows(r);
+      })
       .catch(() => setErr(t.offline));
   }, [code, ownerKey, t.offline]);
   useEffect(load, [load]);
